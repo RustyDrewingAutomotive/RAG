@@ -10,3 +10,6 @@ data/dealervault/*.csv
 
 # Local editor/tooling config — contains machine-specific absolute paths.
 .claude/
+
+# Your dealership configuration — never commit this.
+dealer.config.json

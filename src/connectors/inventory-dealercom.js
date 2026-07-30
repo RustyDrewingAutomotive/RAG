@@ -1,26 +1,26 @@
 // Live inventory from the Dealer.com ws-inv-data endpoint.
 //
-// Ported from rustydrewing-ai-layer/src/fetch-inventory.js, which was verified
-// live on 2026-07-30 (932 VINs in ~4s). One sweep from the Toyota origin returns
-// every rooftop the group syndicates, so we do not query per store.
+// One sweep from a single origin returns every rooftop that site syndicates, so
+// there is no need to query per store. Verified against a four-rooftop group:
+// 933 vehicles in about four seconds.
 //
-// This is the inventory source of record UNTIL vAuto API access lands. It gives
-// us VIN, price, lot-arrival date, and photos. It does NOT give us cost — which
-// is why every profit metric downstream is gated on the vAuto/DealerVault
-// connectors rather than computed from a guess.
+// This is the inventory source of record. It gives VIN, price, lot-arrival date,
+// and photos. It does NOT give cost — which is why every profit metric
+// downstream is gated on the vAuto/DealerVault connectors rather than guessed.
+//
+// USING A DIFFERENT WEBSITE PLATFORM: implement a module exposing
+// `fetchInventory()` that returns `{ vehicles, sourceTotal, fetchedAt }`, where
+// each vehicle matches the shape built in normalize() below. The only fields
+// the rest of the platform requires are vin, rooftopId, condition, make, model,
+// price, inventoryDate, and realPhotoCount.
 
-import { byDealercomAccount } from '../config/rooftops.js';
+import { byDealercomAccount, INVENTORY_SOURCE } from '../config/rooftops.js';
 
 const SOURCE = {
-  origin: 'https://www.rustydrewingtoyota.com',
+  ...INVENTORY_SOURCE,
   path: '/api/widget/ws-inv-data/getInventory',
-  siteId: 'rustydrewingtoyotajeffersoncity',
-  pageAlias: 'INVENTORY_LISTING_DEFAULT_AUTO_ALL',
-  pageId: 'v9_INVENTORY_SEARCH_RESULTS_AUTO_ALL_V1_1',
   windowId: 'inventory-data-bus1',
   widgetName: 'ws-inv-data',
-  pageSize: 100,
-  delayMs: 250,
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -31,8 +31,9 @@ async function fetchPage(start) {
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      'User-Agent':
-        'RustyDrewingUCIntelligence/0.1 (+https://www.rustydrewing.com; first-party inventory sync)',
+      // Dealer.com rejects requests with no UA and no referer. Identify
+      // honestly — this is a dealer pulling its own inventory.
+      'User-Agent': `UsedCarIntelligence/0.1 (+${SOURCE.origin}; first-party inventory sync)`,
       Referer: SOURCE.origin + '/new-inventory/index.htm',
     },
     body: JSON.stringify({

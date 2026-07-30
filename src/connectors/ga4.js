@@ -232,7 +232,7 @@ async function searchTerms(propertyId, token, dateRanges) {
  *
  * Supplemental properties (Pre-Owned site, group site) carry VIN views for cars
  * that live at a rooftop. Their VIN counts are merged into the same map so a
- * unit shopped on rustydrewing.com is not scored as invisible. Their model and
+ * unit shopped on the group site is not scored as invisible. Their model and
  * SRP demand is kept separate under `supplemental` to avoid double-counting a
  * store's own demand share.
  */

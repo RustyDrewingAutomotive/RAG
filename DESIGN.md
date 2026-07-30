@@ -7,7 +7,11 @@ color used only to encode meaning.
 
 ## Typography
 
-Lato, per the Rusty Drewing group brand standard. Weights 400 / 700 / 900.
+**Configurable.** `group.font` in `dealer.config.json` names a Google Font; the
+app loads it at runtime and sets `--brand-font`. Default is Lato. Weights
+400 / 700 / 900 are requested, so pick a family that offers them.
+
+There is no compiled-in typeface — the same build serves any dealer group.
 
 Type ramp is Tailwind's default scale — no custom steps.
 
@@ -23,16 +27,22 @@ change. Non-negotiable in a table people scan vertically.
 
 ## Color
 
-### Brand
-| Token | Hex | Use |
+### Brand — configurable
+| Token | Source | Use |
 |---|---|---|
-| `brand.red` | `#CC1F2D` | Group identity: header rule, active tab, logo lockup |
-| `brand.redDark` | `#A51823` | Hover state on brand red |
+| `brand.red` → `--brand-color` | `group.brandColor` in config (default `#C0392B`) | Group identity: header rule, active tab |
+| `brand.redDark` → `--brand-color-dark` | Derived, 18% darker | Hover state |
 | `brand.ink` | `#14171A` | Primary text |
 
-Brand red is reserved for identity and navigation. It is deliberately NOT used
-for data, because a red bar in this tool must always mean "bad" — if red were
-also the brand accent, every chart would read as an alarm.
+Set at runtime from the generated payload, never compiled in.
+
+The brand color is reserved for identity and navigation. It is deliberately NOT
+used for data, because a colored bar in this tool must always mean something on
+the status ramp — if the brand accent also appeared in charts, a red-branded
+dealer's entire dashboard would read as an alarm.
+
+That is also why the status and age ramps below are fixed rather than derived
+from the brand color: their meaning has to survive any brand.
 
 ### Status ramp (`src/ui/palette.js` → `STATUS`)
 | Token | Hex | Meaning | Threshold |
@@ -49,14 +59,23 @@ place and the other must follow.
 
 Six-step sequential scale, green through amber to red:
 
-`#0F7B4F` → `#3E9E6E` → `#9BBF4B` → `#E0A93B` → `#D9743A` → `#C0392B`
+| Token | Hex | Band | Risk |
+|---|---|---|---|
+| `fresh` | `#0F7B4F` | 0–15 days | none |
+| `working` | `#3E9E6E` | 16–30 days | none |
+| `watch` | `#9BBF4B` | 31–45 days | low |
+| `pressure` | `#E0A93B` | 46–60 days | medium |
+| `aged` | `#D9743A` | 61–90 days | high |
+| `distressed` | `#C0392B` | 90+ days | critical |
 
 Sequential and perceptually monotonic on purpose. Vehicle age is an ordinal
 variable; a categorical palette would imply the bands are unrelated categories
-when the entire point is that they get worse from left to right. The endpoints
+when the entire point is that they get worse from top to bottom. The endpoints
 are the same green and red as the status ramp so the two read as one system.
 
-Never reorder these or assign them by index to anything that is not age.
+Never reorder these or assign them by index to anything that is not age. The
+band boundaries mirror `AGE_BANDS` in `src/config/thresholds.js` — change one and
+the other must follow.
 
 ## Encoding rules
 

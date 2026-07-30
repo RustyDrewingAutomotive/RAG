@@ -3,9 +3,17 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* Overwritten at runtime from dealer.config.json > group.brandColor.
+       These are the fallbacks when no brand color is configured. */
+    --brand-color: #c0392b;
+    --brand-color-dark: #96271c;
+    --brand-font: 'Lato', system-ui, sans-serif;
+  }
+
   body {
     @apply bg-slate-50 text-brand-ink antialiased;
-    font-family: 'Lato', system-ui, sans-serif;
+    font-family: var(--brand-font);
   }
   /* Tabular figures keep column numbers from dancing as values change. */
   .tnum {

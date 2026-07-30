@@ -10,7 +10,7 @@
 // feed costs you those metrics and nothing else.
 
 import { writeFile, mkdir, readFile } from 'node:fs/promises';
-import { ROOFTOPS } from '../config/rooftops.js';
+import { ROOFTOPS, GROUP, CONFIG_WARNINGS } from '../config/rooftops.js';
 import { TARGETS, DEMAND_WEIGHTS, PRICE_BANDS, AGE_BANDS } from '../config/thresholds.js';
 import { fetchInventory } from '../connectors/inventory-dealercom.js';
 import { fetchDemand, modelKey } from '../connectors/ga4.js';
@@ -107,7 +107,8 @@ function buildMakeDemand(rooftopDemand) {
 
 async function main() {
   const startedAt = Date.now();
-  log('\nRusty Drewing — Used Car Intelligence build\n');
+  log(`\n${GROUP.name} — Used Car Intelligence build\n`);
+  for (const w of CONFIG_WARNINGS) log(`  ~ config: ${w}`);
 
   // 1. Inventory ------------------------------------------------------------
   const inventory = await loadInventory();
@@ -322,6 +323,8 @@ async function main() {
 
   const payload = {
     generatedAt: new Date().toISOString(),
+    // Branding travels with the data so the dashboard bundle stays generic.
+    branding: GROUP,
     windows: { demandDays: DEMAND_DAYS, dealDays: DEAL_WINDOW_DAYS },
     sources: {
       inventory: { mode: 'live', label: 'Dealer.com inventory feed', modeled: false, units: vehicles.length },

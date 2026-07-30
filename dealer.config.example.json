@@ -1,0 +1,47 @@
+{
+  "_comment": "Copy this file to dealer.config.json and fill it in. That file is gitignored, so nothing here ends up public. See SETUP.md for how to find each value.",
+
+  "group": {
+    "name": "Example Automotive Group",
+    "shortName": "Example Auto",
+    "brandColor": "#C0392B",
+    "font": "Lato"
+  },
+
+  "inventory": {
+    "platform": "dealercom",
+    "origin": "https://www.example-toyota.com",
+    "siteId": "exampletoyotaspringfield"
+  },
+
+  "rooftops": [
+    {
+      "id": "toyota",
+      "name": "Example Toyota",
+      "shortName": "Toyota",
+      "brands": ["Toyota"],
+      "city": "Springfield",
+      "dealercomAccount": "exampletoyotaspringfield",
+      "domain": "https://www.example-toyota.com",
+      "ga4PropertyId": "000000001"
+    },
+    {
+      "id": "chevy",
+      "name": "Example Chevrolet Buick GMC",
+      "shortName": "Chevy/Buick/GMC",
+      "brands": ["Chevrolet", "Buick", "GMC"],
+      "city": "Springfield",
+      "dealercomAccount": "examplechevroletspringfield",
+      "domain": "https://www.example-chevrolet.com",
+      "ga4PropertyId": "000000002"
+    }
+  ],
+
+  "supplementalGa4": [
+    {
+      "id": "preowned",
+      "name": "Example Pre-Owned",
+      "propertyId": "000000003"
+    }
+  ]
+}

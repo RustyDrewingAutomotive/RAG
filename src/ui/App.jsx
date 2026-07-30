@@ -25,6 +25,37 @@ export default function App() {
       .catch((e) => setError(e.message));
   }, []);
 
+  // Branding travels in the payload rather than being compiled in, so the same
+  // build serves any dealer group. See dealer.config.json > group.
+  useEffect(() => {
+    const b = data?.branding;
+    if (!b) return;
+
+    document.title = `Used Car Intelligence — ${b.name}`;
+
+    const root = document.documentElement.style;
+    if (b.brandColor) {
+      root.setProperty('--brand-color', b.brandColor);
+      root.setProperty('--brand-color-dark', darken(b.brandColor, 0.18));
+    }
+    if (b.font) {
+      root.setProperty('--brand-font', `'${b.font}', system-ui, sans-serif`);
+      // One stylesheet link, reused across reloads so we do not stack copies.
+      const id = 'brand-font';
+      const href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(
+        b.font
+      ).replace(/%20/g, '+')}:wght@400;700;900&display=swap`;
+      let link = document.getElementById(id);
+      if (!link) {
+        link = document.createElement('link');
+        link.id = id;
+        link.rel = 'stylesheet';
+        document.head.appendChild(link);
+      }
+      if (link.href !== href) link.href = href;
+    }
+  }, [data?.branding]);
+
   // The group roll-up and a rooftop expose the same shape, so every view can be
   // written once and pointed at whichever the user selected.
   const active = useMemo(() => {
@@ -32,7 +63,7 @@ export default function App() {
     if (scope === 'group') {
       return {
         id: 'group',
-        name: 'Rusty Drewing Automotive Group',
+        name: data.branding?.name || 'All rooftops',
         health: data.group.health,
         buyPlan: data.group.buyPlan,
         acquisitionTargets: data.group.acquisitionTargets,
@@ -113,6 +144,17 @@ function Shell({ children }) {
   return <div className="mx-auto max-w-[1400px] px-5 py-6">{children}</div>;
 }
 
+/** Darken a hex color toward black, for the brand hover state. */
+function darken(hex, amount) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+    .map((c) => Math.max(0, Math.round(c * (1 - amount))))
+    .map((c) => c.toString(16).padStart(2, '0'));
+  return `#${ch.join('')}`;
+}
+
 function Header({ data, scope, setScope }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-brand-red pb-4">
@@ -121,7 +163,7 @@ function Header({ data, scope, setScope }) {
           Used Car Intelligence
         </h1>
         <p className="mt-0.5 text-sm text-slate-500">
-          Rusty Drewing Automotive Group · generated {fmt.date(data.generatedAt)}
+          {data.branding?.name} · generated {fmt.date(data.generatedAt)}
         </p>
       </div>
 

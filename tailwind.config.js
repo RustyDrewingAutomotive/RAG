@@ -19,8 +19,11 @@ export default {
       },
       colors: {
         brand: {
-          red: '#CC1F2D',      // Rusty Drewing true red
-          redDark: '#A51823',
+          // Driven by CSS variables so the dashboard picks up whatever
+          // group.brandColor is set in dealer.config.json at runtime. Defaults
+          // live in src/ui/index.css. See DESIGN.md.
+          red: 'var(--brand-color)',
+          redDark: 'var(--brand-color-dark)',
           ink: '#14171A',
         },
         good: '#0F7B4F',

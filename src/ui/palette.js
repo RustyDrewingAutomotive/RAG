@@ -1,10 +1,11 @@
 // Design tokens for data visualization.
 //
-// Single source of truth for every non-brand color the dashboard draws. The
-// brand palette (Lato, true red #CC1F2D) belongs to marketing surfaces; a
-// scorecard needs a semantic status ramp that red would fight with, so status
-// and age get their own documented scales here rather than ad-hoc hexes at each
-// call site.
+// Single source of truth for every non-brand color the dashboard draws.
+//
+// The brand color is configurable per dealer (see dealer.config.json) and is
+// applied through CSS variables. These ramps are deliberately NOT derived from
+// it: a scorecard needs green-to-red to mean healthy-to-critical, and that
+// meaning has to survive a dealer whose brand color is itself red.
 
 /** Status ramp — used by the score ring, component bars, and grades. */
 export const STATUS = {
