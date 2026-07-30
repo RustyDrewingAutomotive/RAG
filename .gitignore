@@ -1,0 +1,12 @@
+node_modules/
+.cache/
+dist/
+data/latest.json
+public/data.json
+data/vauto/*.csv
+data/dealervault/*.csv
+.env
+.env.local
+
+# Local editor/tooling config — contains machine-specific absolute paths.
+.claude/

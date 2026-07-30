@@ -1,0 +1,24 @@
+{
+  "name": "rusty-drewing-uc-intelligence",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Used-car intelligence platform for Rusty Drewing Automotive Group — inventory health, buy plan, and VIN-level demand diagnostics.",
+  "scripts": {
+    "build:data": "node --env-file-if-exists=.env src/pipeline/build.js",
+    "build:data:offline": "node --env-file-if-exists=.env src/pipeline/build.js --offline",
+    "test": "node --test src/lib/*.test.js",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwindcss": "^3.4.17",
+    "vite": "^6.0.7"
+  }
+}
