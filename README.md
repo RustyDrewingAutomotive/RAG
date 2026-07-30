@@ -2,7 +2,7 @@
 
 Inventory health scoring, a demand-driven buy plan, and VIN-level diagnostics for
 multi-rooftop dealer groups. An open, self-hosted alternative to tools like
-[Agile Auto](https://www.agileauto.io/).
+
 
 **What it does that an inventory tool cannot:** it joins your **website demand**
 to your inventory and sales, so the buy plan is driven by what shoppers actually
