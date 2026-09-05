@@ -3,6 +3,7 @@
 //   node --env-file-if-exists=.env src/pipeline/build.js
 //   node ... src/pipeline/build.js --offline     (reuse the cached inventory pull)
 //   node ... src/pipeline/build.js --days 60     (widen the GA4 demand window)
+//   node ... src/pipeline/build.js --demo        (fictional group, no credentials — see connectors/demo.js)
 //
 // Order matters: inventory first (it defines the VIN universe), then demand
 // (keyed to those VINs), then vAuto cost, then deal history. Each stage degrades
@@ -16,6 +17,7 @@ import { fetchInventory } from '../connectors/inventory-dealercom.js';
 import { fetchDemand, modelKey } from '../connectors/ga4.js';
 import { fetchVauto } from '../connectors/vauto.js';
 import { fetchDealerVault } from '../connectors/dealervault.js';
+import { synthesizeInventory, synthesizeDemand } from '../connectors/demo.js';
 import { ageDays, round, toShares, share, retailDeals, dealsInWindow, daysSupply, bandForPrice } from '../lib/metrics.js';
 import { scoreRooftop, buildBuyPlan, acquisitionTargets, diagnoseVins, diagnosisSummary, demandIndex, segmentKey } from '../lib/score.js';
 
@@ -30,11 +32,20 @@ const DEMAND_DAYS = Number(flag('days', 30));
 const DEAL_WINDOW_DAYS = Number(flag('deal-days', 90));
 const CACHE = '.cache/inventory.json';
 
+// Demo mode: every feed is synthetic and says so. The config loader already
+// switched to dealer.config.demo.json when it saw this flag.
+const DEMO = has('demo');
+
 const log = (msg) => console.log(msg);
 
 // ---------------------------------------------------------------------------
 
 async function loadInventory() {
+  if (DEMO) {
+    const result = synthesizeInventory({ rooftops: ROOFTOPS });
+    log(`  inventory: ${result.vehicles.length} units synthesized (demo)`);
+    return result;
+  }
   if (has('offline')) {
     try {
       const cached = JSON.parse(await readFile(CACHE, 'utf8'));
@@ -119,10 +130,12 @@ async function main() {
   let demand = { byVin: new Map(), byRooftop: {}, supplemental: [], errors: [], configGaps: [], windowDays: DEMAND_DAYS };
   let demandAvailable = true;
   try {
-    demand = await fetchDemand({
-      days: DEMAND_DAYS,
-      onProgress: (name) => process.stdout.write(`\r  demand: ${name.padEnd(46)}`),
-    });
+    demand = DEMO
+      ? synthesizeDemand({ vehicles, rooftops: ROOFTOPS, days: DEMAND_DAYS })
+      : await fetchDemand({
+          days: DEMAND_DAYS,
+          onProgress: (name) => process.stdout.write(`\r  demand: ${name.padEnd(46)}`),
+        });
     process.stdout.write('\r' + ' '.repeat(60) + '\r');
     log(`  demand: ${demand.byVin.size} VINs with traffic over ${DEMAND_DAYS} days`);
     for (const e of demand.errors) log(`    ! ${e.rooftop}: ${e.error}`);
@@ -136,7 +149,8 @@ async function main() {
   // 3. Cost and market position (vAuto) -------------------------------------
   let vauto = { byVin: new Map(), mode: 'unavailable' };
   try {
-    vauto = await fetchVauto({ vehicles });
+    // A demo must never read someone's real CSV exports, whatever .env says.
+    vauto = await fetchVauto(DEMO ? { vehicles, mode: 'synthetic' } : { vehicles });
     for (const v of vehicles) {
       const rec = vauto.byVin.get(v.vin);
       if (!rec) continue;
@@ -177,7 +191,10 @@ async function main() {
 
   let dv = { deals: [], mode: 'unavailable' };
   try {
-    dv = await fetchDealerVault({ vehicles, demandByModelKey: demandForSynthesis, windowDays: 180 });
+    dv = await fetchDealerVault({
+      vehicles, demandByModelKey: demandForSynthesis, windowDays: 180,
+      ...(DEMO ? { mode: 'synthetic' } : {}),
+    });
     log(`  DealerVault: ${dv.deals.length} deals (mode: ${dv.mode})`);
   } catch (e) {
     log(`  DealerVault: UNAVAILABLE — ${e.message}`);
@@ -325,12 +342,26 @@ async function main() {
     generatedAt: new Date().toISOString(),
     // Branding travels with the data so the dashboard bundle stays generic.
     branding: GROUP,
+    // The UI renders a persistent banner when this is set. A fictional group's
+    // numbers must never be mistaken for a real store's.
+    demo: DEMO
+      ? {
+          active: true,
+          message:
+            `${GROUP.name} is fictional. Every vehicle, view, deal, and dollar on this page is synthetic — ` +
+            'generated to show what the tool does, not what any real dealership is doing.',
+        }
+      : { active: false },
     windows: { demandDays: DEMAND_DAYS, dealDays: DEAL_WINDOW_DAYS },
     sources: {
-      inventory: { mode: 'live', label: 'Dealer.com inventory feed', modeled: false, units: vehicles.length },
+      inventory: {
+        mode: DEMO ? 'demo' : 'live',
+        label: DEMO ? 'Synthetic inventory (demo)' : 'Dealer.com inventory feed',
+        modeled: DEMO, units: vehicles.length,
+      },
       demand: {
-        mode: demandAvailable ? 'live' : 'unavailable',
-        label: 'GA4 / ASC events', modeled: false,
+        mode: DEMO ? 'demo' : demandAvailable ? 'live' : 'unavailable',
+        label: DEMO ? 'Synthetic web demand (demo)' : 'GA4 / ASC events', modeled: DEMO,
         vinsWithTraffic: demand.byVin.size,
         errors: demand.errors,
         configGaps: demand.configGaps || [],

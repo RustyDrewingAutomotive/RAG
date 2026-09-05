@@ -24,6 +24,21 @@ npm run dev                                        # http://localhost:5180
 Nothing about your dealership lives in this repo. Credentials go in `.env`,
 rooftops in `dealer.config.json`, and both are gitignored.
 
+**Want to see it before setting anything up?** A ready-made demo lives at
+[`demo/used-car-intelligence-demo.html`](demo/used-car-intelligence-demo.html) —
+one self-contained file, open it in any browser, no server needed. It runs the
+real scoring engine against a fictional three-rooftop group, and every page
+says so. Regenerate it with:
+
+```bash
+npm install
+npm run demo        # = build:demo (synthetic feeds) + build + export:html
+```
+
+`npm run export:html --data data/latest.json --out lot.html` does the same
+single-file export for your own live data, if you need to hand a snapshot to
+someone without access.
+
 ## Requirements
 
 | | |
@@ -121,9 +136,11 @@ dealer.config.json     your rooftops and GA4 property IDs (gitignored)
 src/
   config/     load.js (validation), rooftops.js (the join table),
               thresholds.js (every tunable number)
-  connectors/ inventory-dealercom.js, ga4.js, vauto.js, dealervault.js, csv.js
+  connectors/ inventory-dealercom.js, ga4.js, vauto.js, dealervault.js, csv.js,
+              demo.js (fictional feeds for `npm run demo`)
   lib/        metrics.js, score.js, rng.js  (+ .test.js for the first two)
-  pipeline/   build.js (ETL and compute), doctor.js (setup checker)
+  pipeline/   build.js (ETL and compute), doctor.js (setup checker),
+              export-html.js (single-file dashboard export)
   ui/         App.jsx, views.jsx, ui.jsx, palette.js
 ```
 

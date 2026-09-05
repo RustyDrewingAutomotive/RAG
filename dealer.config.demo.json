@@ -1,0 +1,43 @@
+{
+  "_comment": "Fictional dealer group used by `npm run build:demo`. Nothing in this file describes a real dealership. Rooftop ids must stay toyota / chevy / honda — the demo generator keys its inventory recipes on them.",
+
+  "group": {
+    "name": "Riverbend Automotive Group",
+    "shortName": "Riverbend Auto",
+    "brandColor": "#1F4E79",
+    "font": "Lato"
+  },
+
+  "inventory": {
+    "platform": "dealercom",
+    "origin": "https://www.riverbend-toyota.example",
+    "siteId": "riverbendtoyota"
+  },
+
+  "rooftops": [
+    {
+      "id": "toyota",
+      "name": "Riverbend Toyota",
+      "shortName": "Toyota",
+      "brands": ["Toyota"],
+      "city": "Riverbend",
+      "dealercomAccount": "riverbendtoyota"
+    },
+    {
+      "id": "chevy",
+      "name": "Riverbend Chevrolet Buick GMC",
+      "shortName": "Chevy/Buick/GMC",
+      "brands": ["Chevrolet", "Buick", "GMC"],
+      "city": "Riverbend",
+      "dealercomAccount": "riverbendchevrolet"
+    },
+    {
+      "id": "honda",
+      "name": "Riverbend Honda",
+      "shortName": "Honda",
+      "brands": ["Honda"],
+      "city": "Riverbend",
+      "dealercomAccount": "riverbendhonda"
+    }
+  ]
+}

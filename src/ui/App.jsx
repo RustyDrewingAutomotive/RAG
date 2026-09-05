@@ -16,6 +16,12 @@ export default function App() {
   const [scope, setScope] = useState('group');
 
   useEffect(() => {
+    // The single-file export (src/pipeline/export-html.js) embeds the payload
+    // so the page works from a file:// URL with nothing to fetch.
+    if (window.__UCI_DATA__) {
+      setData(window.__UCI_DATA__);
+      return;
+    }
     fetch('/data.json')
       .then((r) => {
         if (!r.ok) throw new Error(`data.json returned ${r.status}`);
@@ -108,7 +114,11 @@ export default function App() {
   return (
     <Shell>
       <Header data={data} scope={scope} setScope={setScope} />
-      {data.modeledWarning.active && <ModeledBanner warning={data.modeledWarning} sources={data.sources} />}
+      {data.demo?.active ? (
+        <DemoBanner demo={data.demo} />
+      ) : (
+        data.modeledWarning.active && <ModeledBanner warning={data.modeledWarning} sources={data.sources} />
+      )}
       <ConfigGaps gaps={data.sources.demand.configGaps} />
 
       <nav className="mt-5 flex flex-wrap gap-1 border-b border-slate-200">
@@ -159,8 +169,9 @@ function Header({ data, scope, setScope }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-brand-red pb-4">
       <div>
-        <h1 className="text-2xl font-black tracking-tight text-brand-ink">
+        <h1 className="flex items-center gap-2 text-2xl font-black tracking-tight text-brand-ink">
           Used Car Intelligence
+          {data.demo?.active && <Badge tone="warn">DEMO</Badge>}
         </h1>
         <p className="mt-0.5 text-sm text-slate-500">
           {data.branding?.name} · generated {fmt.date(data.generatedAt)}
@@ -202,6 +213,25 @@ function ModeledBanner({ warning, sources }) {
         inventory ({sources.inventory.units} units, Dealer.com feed) and website demand
         ({sources.demand.vinsWithTraffic} VINs, GA4). Age, aging risk, demand, merchandising, and
         every VIN diagnosis are computed from real data.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Demo banner. Replaces the modeled-data banner when the whole payload is
+ * synthetic — there is no "live and trustworthy" half to point at.
+ */
+function DemoBanner({ demo }) {
+  return (
+    <div className="mt-4 rounded-lg border-2 border-amber-400 bg-amber-50 px-4 py-3">
+      <div className="flex flex-wrap items-baseline gap-2">
+        <Badge tone="warn">DEMO DATA</Badge>
+        <span className="text-sm font-bold text-amber-900">{demo.message}</span>
+      </div>
+      <p className="mt-1.5 text-xs text-amber-800">
+        The scoring, buy plan, and VIN diagnoses are the real engine running on invented inputs. Point it at
+        a live Dealer.com feed and GA4 property and the same views fill with your own lot.
       </p>
     </div>
   );

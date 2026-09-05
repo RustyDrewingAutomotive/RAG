@@ -13,8 +13,18 @@ import { dirname, join, resolve } from 'node:path';
 // server get launched from different directories.
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-export const CONFIG_PATH = join(ROOT, 'dealer.config.json');
 export const EXAMPLE_PATH = join(ROOT, 'dealer.config.example.json');
+export const DEMO_PATH = join(ROOT, 'dealer.config.demo.json');
+
+// `--demo` (see src/pipeline/build.js) runs the whole pipeline against a
+// fictional dealer group, so it reads the committed demo config instead of the
+// user's private one. DEALER_CONFIG overrides both for anyone who keeps several.
+export const IS_DEMO = process.argv.includes('--demo');
+export const CONFIG_PATH = process.env.DEALER_CONFIG
+  ? resolve(ROOT, process.env.DEALER_CONFIG)
+  : IS_DEMO
+    ? DEMO_PATH
+    : join(ROOT, 'dealer.config.json');
 
 class ConfigError extends Error {
   constructor(message) {
@@ -29,6 +39,9 @@ const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
 function readConfigFile() {
   if (!existsSync(CONFIG_PATH)) {
+    if (CONFIG_PATH !== join(ROOT, 'dealer.config.json')) {
+      throw new ConfigError(`No config file at ${CONFIG_PATH}.`);
+    }
     throw new ConfigError(
       `No dealer.config.json found.\n\n` +
         `  Create it by copying the example:\n` +
